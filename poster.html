@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Poster QR – Rute ITS → Mangrove Wonorejo</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
+  <style>
+    @page { size: A4 portrait; margin: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: #1e293b;
+      color: #0f172a;
+    }
+    /* Toolbar (tidak ikut tercetak) */
+    .toolbar {
+      max-width: 210mm;
+      margin: 16px auto 12px;
+      padding: 12px 14px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 12px;
+      border: 1px solid rgba(148,163,184,.25);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      font-size: 13px;
+    }
+    .toolbar label { flex-basis: 100%; color: #94a3b8; font-size: 12px; }
+    .toolbar input {
+      flex: 1 1 280px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148,163,184,.3);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .toolbar button, .toolbar a {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #38bdf8;
+      background: #0284c7;
+      color: #fff;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .toolbar .ghost { background: transparent; border-color: rgba(148,163,184,.4); }
+    .toolbar .hint { flex-basis: 100%; font-size: 11px; color: #94a3b8; line-height: 1.4; }
+
+    /* Halaman A4 */
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 24px;
+      background: #ffffff;
+      box-shadow: 0 10px 40px rgba(0,0,0,.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .hero {
+      background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0369a1 100%);
+      color: #fff;
+      padding: 14mm 14mm 10mm;
+    }
+    .eyebrow {
+      font-size: 11pt;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      opacity: .85;
+      font-weight: 600;
+    }
+    .hero h1 {
+      font-size: 27pt;
+      line-height: 1.12;
+      margin-top: 3mm;
+      font-weight: 800;
+    }
+    .hero p { margin-top: 3mm; font-size: 11.5pt; opacity: .92; }
+    .map-img {
+      display: block;
+      width: 100%;
+      height: 92mm;
+      object-fit: cover;
+      object-position: 60% 50%;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .content {
+      padding: 9mm 14mm 6mm;
+      display: grid;
+      grid-template-columns: 1fr 72mm;
+      gap: 9mm;
+      flex: 1;
+    }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4mm; }
+    .stat {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-radius: 3mm;
+      padding: 3.5mm 4mm;
+    }
+    .stat-label { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .06em; color: #0f766e; font-weight: 700; }
+    .stat-value { font-size: 17pt; font-weight: 800; margin-top: 1mm; }
+    .wps { margin-top: 6mm; display: flex; flex-direction: column; gap: 4mm; }
+    .wp { display: flex; gap: 3mm; align-items: flex-start; }
+    .pin {
+      width: 8mm; height: 8mm; border-radius: 50%;
+      color: #fff; font-weight: 800; font-size: 11pt;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .pin-a { background: #16a34a; }
+    .pin-b { background: #dc2626; }
+    .wp-name { font-weight: 700; font-size: 11.5pt; }
+    .wp-addr { font-size: 9.5pt; color: #475569; margin-top: .5mm; }
+    .route {
+      margin-top: 6mm;
+      font-size: 10pt;
+      color: #334155;
+      line-height: 1.5;
+      padding: 3.5mm 4mm;
+      background: #f8fafc;
+      border-left: 1.2mm solid #0ea5e9;
+      border-radius: 1.5mm;
+    }
+    .qr-col { display: flex; flex-direction: column; gap: 5mm; align-items: center; }
+    .qr-card {
+      width: 100%;
+      border: .6mm solid #0f172a;
+      border-radius: 4mm;
+      padding: 4mm;
+      text-align: center;
+    }
+    .qr-card canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+    .qr-title { font-weight: 800; font-size: 12.5pt; margin-top: 2mm; }
+    .qr-sub { font-size: 8.5pt; color: #475569; margin-top: .8mm; word-break: break-all; }
+    .qr-card.small { width: 46mm; padding: 3mm; border-width: .4mm; }
+    .qr-card.small .qr-title { font-size: 10pt; }
+    .footer {
+      padding: 4mm 14mm 6mm;
+      font-size: 8pt;
+      color: #64748b;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .toolbar { display: none; }
+      .sheet { box-shadow: none; margin: 0; }
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+    @media (max-width: 820px) {
+      .sheet { zoom: .5; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <label for="urlInput">URL peta yang dituju Kode QR utama (otomatis = alamat website ini setelah dipublikasikan):</label>
+    <input id="urlInput" type="url" placeholder="https://username.github.io/rute-its-mangrove/" />
+    <button id="printBtn" type="button">Cetak / Simpan PDF</button>
+    <button id="dlQrBtn" type="button" class="ghost">Unduh QR (PNG)</button>
+    <a href="./" class="ghost">← Kembali ke Peta</a>
+    <div id="hint" class="hint"></div>
+  </div>
+
+  <main class="sheet">
+    <header class="hero">
+      <div class="eyebrow">Peta Rute Interaktif · Surabaya</div>
+      <h1>Masjid Manarul Ilmi ITS<br/>→ Ekowisata Mangrove Wonorejo</h1>
+      <p>Scan kode QR untuk membuka peta rute berkendara di ponsel Anda.</p>
+    </header>
+
+    <img class="map-img" src="rute-its-mangrove.png" alt="Peta rute ITS ke Mangrove Wonorejo" />
+
+    <section class="content">
+      <div>
+        <div class="stats">
+          <div class="stat"><div class="stat-label">Jarak</div><div class="stat-value">11,19 km</div></div>
+          <div class="stat"><div class="stat-label">Estimasi</div><div class="stat-value">± 25 menit</div></div>
+        </div>
+        <div class="wps">
+          <div class="wp">
+            <div class="pin pin-a">A</div>
+            <div>
+              <div class="wp-name">Masjid Manarul Ilmi Kampus ITS</div>
+              <div class="wp-addr">Jl. Raya ITS Campus, Keputih, Kec. Sukolilo, Surabaya 60111</div>
+            </div>
+          </div>
+          <div class="wp">
+            <div class="pin pin-b">B</div>
+            <div>
+              <div class="wp-name">Mangrove Wonorejo Ecotourism</div>
+              <div class="wp-addr">Jl. Wonorejo Timur No.1, Wonorejo, Kec. Rungkut, Surabaya 60296</div>
+            </div>
+          </div>
+        </div>
+        <div class="route">
+          <strong>Jalur utama:</strong> Jl. Teknik Mesin (ITS) → Bundaran ITS → Jl. Raya Kertajaya Indah →
+          Jl. Dr. Ir. H. Soekarno (MERR) → Jl. Wonorejo Timur.
+        </div>
+      </div>
+
+      <div class="qr-col">
+        <div class="qr-card">
+          <canvas id="qrMain"></canvas>
+          <div class="qr-title">Scan: Peta Interaktif</div>
+          <div id="qrMainCaption" class="qr-sub"></div>
+        </div>
+        <div class="qr-card small">
+          <canvas id="qrGmaps"></canvas>
+          <div class="qr-title">Navigasi Google Maps</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Data rute: OSRM / OpenStreetMap · Citra: Google Satelit</span>
+      <span>Rute ITS → Mangrove Wonorejo</span>
+    </footer>
+  </main>
+
+  <script src="qrcode.min.js"></script>
+  <script>
+    const GMAPS_URL = "https://www.google.com/maps/dir/?api=1&origin=-7.282404,112.793054&destination=-7.308585,112.828940&travelmode=driving";
+    const isHttp = location.protocol === "http:" || location.protocol === "https:";
+    const params = new URLSearchParams(location.search);
+    // Default: folder website ini (index.html)
+    const siteUrl = isHttp ? location.origin + location.pathname.replace(/poster\.html$/, "") : "";
+    const initialUrl = params.get("url") || siteUrl || GMAPS_URL;
+
+    function drawQr(canvas, text, size, margin) {
+      const qr = qrcode(0, "M");
+      qr.addData(text, "Byte");
+      qr.make();
+      const count = qr.getModuleCount();
+      const total = count + margin * 2;
+      const scale = Math.max(1, Math.floor(size / total));
+      canvas.width = canvas.height = total * scale;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#0f172a";
+      for (let r = 0; r < count; r++)
+        for (let c = 0; c < count; c++)
+          if (qr.isDark(r, c)) ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+    }
+
+    const input = document.getElementById("urlInput");
+    const caption = document.getElementById("qrMainCaption");
+    const qrMain = document.getElementById("qrMain");
+
+    function render(url) {
+      const val = (url || "").trim() || initialUrl;
+      drawQr(qrMain, val, 1000, 2);
+      caption.textContent = val.replace(/^https?:\/\//, "");
+    }
+
+    input.value = initialUrl;
+    render(initialUrl);
+    drawQr(document.getElementById("qrGmaps"), GMAPS_URL, 600, 2);
+
+    document.getElementById("hint").textContent = isHttp
+      ? "QR utama otomatis mengarah ke website ini. Klik \"Cetak / Simpan PDF\" untuk mencetak poster A4."
+      : "Anda membuka file secara lokal. Setelah website dipublikasikan, buka /poster.html dari URL publik agar QR otomatis benar — atau tempel URL publik di kolom di atas.";
+
+    input.addEventListener("input", (e) => render(e.target.value));
+    document.getElementById("printBtn").addEventListener("click", () => window.print());
+    document.getElementById("dlQrBtn").addEventListener("click", () => {
+      const val = input.value.trim() || initialUrl;
+      const W = 1200, H = 1400;
+      const out = document.createElement("canvas");
+      out.width = W; out.height = H;
+      const ctx = out.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
+      const tmp = document.createElement("canvas");
+      drawQr(tmp, val, 1000, 2);
+      ctx.drawImage(tmp, (W - tmp.width) / 2, 70);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 46px Segoe UI, sans-serif";
+      ctx.fillText("Rute ITS → Mangrove Wonorejo", W / 2, 1170);
+      ctx.fillStyle = "#475569";
+      ctx.font = "32px Segoe UI, sans-serif";
+      ctx.fillText("Scan untuk membuka peta interaktif · 11,19 km (±25 menit)", W / 2, 1230);
+      ctx.fillStyle = "#0284c7";
+      ctx.font = "26px monospace";
+      const s = val.replace(/^https?:\/\//, "");
+      ctx.fillText(s.length > 70 ? s.slice(0, 67) + "..." : s, W / 2, 1290);
+      const a = document.createElement("a");
+      a.href = out.toDataURL("image/png");
+      a.download = "qr-peta-rute-its-mangrove.png";
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+  </script>
+</body>
+</html>

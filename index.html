@@ -1,0 +1,812 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rute: Masjid Manarul Ilmi ITS → Mangrove Wonorejo Ecotourism</title>
+  <meta name="description" content="Peta interaktif rute berkendara dari Masjid Manarul Ilmi ITS ke Ekowisata Mangrove Wonorejo, Surabaya (11,19 km, ±25 menit)." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Rute ITS → Mangrove Wonorejo" />
+  <meta property="og:description" content="Peta interaktif rute berkendara Masjid Manarul Ilmi ITS ke Ekowisata Mangrove Wonorejo (11,19 km, ±25 menit)." />
+  <meta property="og:image" content="rute-its-mangrove.png" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body, #map {
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: #0b1220;
+    }
+    .info-panel {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 1000;
+      width: 340px;
+      max-width: calc(100vw - 28px);
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(10px);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .panel-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: #38bdf8;
+    }
+    .toggle-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      padding: 9px;
+      background: rgba(30, 41, 59, 0.75);
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .stat-item {
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 10px;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .stat-value {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 2px;
+    }
+    .waypoints {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .wp {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .dot-start {
+      background: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28);
+    }
+    .dot-end {
+      background: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28);
+    }
+    .wp-name {
+      font-weight: 600;
+      color: #f1f5f9;
+    }
+    .wp-addr {
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .route-note {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .btn {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(51, 65, 85, 0.75);
+      color: #f8fafc;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn:hover {
+      background: rgba(71, 85, 105, 0.9);
+    }
+    .btn-primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+    .btn-primary:hover {
+      background: #0369a1;
+    }
+    .collapsed .panel-body {
+      display: none;
+    }
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+    }
+    .pin-start {
+      background: #16a34a;
+    }
+    .pin-end {
+      background: #dc2626;
+    }
+    .leaflet-top.leaflet-left {
+      top: auto;
+      bottom: 24px;
+      left: 14px;
+    }
+    .qr-float {
+      position: absolute;
+      bottom: 28px;
+      right: 14px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.96);
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .qr-float:hover {
+      transform: translateY(-2px);
+    }
+    .qr-float canvas {
+      display: block;
+      width: 84px;
+      height: 84px;
+      image-rendering: pixelated;
+    }
+    .qr-float-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #0f172a;
+      text-align: center;
+      line-height: 1.2;
+    }
+    .qr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .qr-modal-backdrop.open {
+      display: flex;
+    }
+    .qr-modal {
+      width: 380px;
+      max-width: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .qr-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .qr-modal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .qr-preview-box {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .qr-preview-box canvas {
+      display: block;
+      width: 220px;
+      height: 220px;
+      image-rendering: pixelated;
+    }
+    .qr-preview-caption {
+      font-size: 11px;
+      font-weight: 600;
+      color: #334155;
+      text-align: center;
+      word-break: break-all;
+    }
+    .qr-presets {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .qr-input-label {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .qr-input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      outline: none;
+    }
+    .qr-input:focus {
+      border-color: #38bdf8;
+    }
+    .qr-hint {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+    /* Tampilan ponsel (pengunjung yang scan QR) */
+    @media (max-width: 640px) {
+      .info-panel {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-width: none;
+        padding: 12px 14px;
+        max-height: calc(100vh - 120px);
+        overflow-y: auto;
+      }
+      .btn {
+        font-size: 12px;
+        padding: 8px 11px;
+      }
+      .qr-float {
+        display: none;
+      }
+      .leaflet-top.leaflet-right .leaflet-control-layers {
+        margin-top: 64px;
+      }
+      .leaflet-top.leaflet-left {
+        bottom: 30px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <div id="infoPanel" class="info-panel">
+    <div class="panel-header">
+      <div class="panel-title">Rute Berkendara (Google Satelit)</div>
+      <button id="toggleBtn" class="toggle-btn" type="button">Sembunyikan</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="stats">
+        <div class="stat-item">
+          <div class="stat-label">Jarak</div>
+          <div class="stat-value">11,19 km</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Estimasi</div>
+          <div class="stat-value">~25 mnt</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-label">Titik Garis</div>
+          <div class="stat-value">291</div>
+        </div>
+      </div>
+
+      <div class="waypoints">
+        <div class="wp">
+          <span class="dot dot-start"></span>
+          <div>
+            <div class="wp-name">A. Masjid Manarul Ilmi Kampus ITS</div>
+            <div class="wp-addr">Jl. Raya ITS Campus, Keputih, Kec. Sukolilo, Surabaya 60111</div>
+          </div>
+        </div>
+        <div class="wp">
+          <span class="dot dot-end"></span>
+          <div>
+            <div class="wp-name">B. Mangrove Wonorejo Ecotourism</div>
+            <div class="wp-addr">Jl. Wonorejo Timur No.1, Wonorejo, Kec. Rungkut, Surabaya 60296</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="route-note">
+        <strong>Jalur Utama:</strong> Jl. Teknik Mesin (ITS) → Bundaran ITS → Jl. Raya Kertajaya Indah → Jl. Dr. Ir. H. Soekarno (MERR) → Jl. Wonorejo Timur.
+      </div>
+
+      <div class="actions">
+        <button id="fitBtn" class="btn btn-primary" type="button">Fokus Rute</button>
+        <button id="qrBtn" class="btn" type="button">Kode QR</button>
+        <a class="btn" href="rute-its-mangrove.png" download="rute-its-mangrove.png">Unduh PNG</a>
+        <button id="dlGeoBtn" class="btn" type="button">Unduh GeoJSON</button>
+        <button id="dlKmlBtn" class="btn" type="button">Unduh KML</button>
+        <a class="btn" href="poster.html" target="_blank" rel="noopener">Poster QR (Cetak)</a>
+        <a
+          class="btn"
+          href="https://www.google.com/maps/dir/?api=1&origin=-7.282404,112.793054&destination=-7.308585,112.828940&travelmode=driving"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Buka Google Maps</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="qrFloat" class="qr-float" title="Klik untuk memperbesar atau mengubah URL Kode QR">
+    <canvas id="qrMiniCanvas" width="84" height="84"></canvas>
+    <div id="qrMiniLabel" class="qr-float-label">Scan Rute</div>
+  </div>
+
+  <div id="qrModalBackdrop" class="qr-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="qr-modal">
+      <div class="qr-modal-header">
+        <div id="qrModalTitle" class="qr-modal-title">Kode QR Publikasi Rute</div>
+        <button id="qrCloseBtn" class="toggle-btn" type="button">Tutup</button>
+      </div>
+      <div class="qr-preview-box">
+        <canvas id="qrLargeCanvas" width="220" height="220"></canvas>
+        <div id="qrPreviewCaption" class="qr-preview-caption"></div>
+      </div>
+      <div class="qr-presets">
+        <button id="qrUsePageBtn" class="btn" type="button">URL Halaman Ini</button>
+        <button id="qrUseGmapsBtn" class="btn" type="button">Rute Google Maps</button>
+      </div>
+      <label class="qr-input-label" for="qrUrlInput">URL tujuan Kode QR (bisa ditempel link Netlify / GitHub Pages):</label>
+      <input id="qrUrlInput" class="qr-input" type="url" placeholder="https://..." />
+      <div id="qrHint" class="qr-hint"></div>
+      <div class="actions">
+        <button id="qrDownloadBtn" class="btn btn-primary" type="button">Unduh QR (PNG)</button>
+        <button id="qrCopyBtn" class="btn" type="button">Salin URL</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+</script>
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script>
+    const START = {
+      name: "Masjid Manarul Ilmi Kampus ITS",
+      address: "Jalan Raya ITS Campus, Sukolilo, Keputih, Kec. Sukolilo, Surabaya, Jawa Timur 60111",
+      lat: -7.282404,
+      lng: 112.793054
+    };
+
+    const END = {
+      name: "Mangrove Wonorejo Ecotourism",
+      address: "Jl. Wonorejo Timur No.1, Wonorejo, Kec. Rungkut, Surabaya, Jawa Timur 60296",
+      lat: -7.308585,
+      lng: 112.828940
+    };
+
+    // Koordinat garis rute jalan raya hasil OSRM [lat, lng]
+    const ROUTE_COORDS = [[-7.282345,112.792778],[-7.281954,112.792862],[-7.281857,112.792883],[-7.28184,112.792689],[-7.281835,112.792638],[-7.28183,112.792579],[-7.282993,112.792314],[-7.283051,112.792314],[-7.283101,112.792347],[-7.283144,112.792393],[-7.283166,112.792453],[-7.283236,112.793087],[-7.283222,112.793104],[-7.283211,112.793135],[-7.283213,112.793168],[-7.283228,112.793198],[-7.283256,112.79322],[-7.28329,112.793229],[-7.283325,112.793221],[-7.283358,112.793194],[-7.283372,112.793154],[-7.283365,112.793112],[-7.283348,112.793089],[-7.283325,112.793072],[-7.283228,112.792371],[-7.283185,112.792299],[-7.283111,112.792247],[-7.283041,112.792225],[-7.281624,112.792514],[-7.281589,112.792507],[-7.281555,112.792516],[-7.281527,112.792538],[-7.280064,112.791154],[-7.279958,112.791052],[-7.279796,112.790894],[-7.279564,112.790668],[-7.279598,112.790598],[-7.279615,112.790532],[-7.279618,112.79047],[-7.279604,112.790377],[-7.279595,112.790353],[-7.279559,112.790282],[-7.279498,112.790213],[-7.27947,112.790159],[-7.279454,112.790093],[-7.279452,112.790077],[-7.279446,112.790016],[-7.279457,112.789883],[-7.279467,112.789806],[-7.279491,112.789641],[-7.279497,112.789602],[-7.279562,112.789145],[-7.279599,112.78888],[-7.2797,112.788171],[-7.279905,112.786736],[-7.280068,112.785706],[-7.280137,112.785142],[-7.280254,112.784263],[-7.280286,112.784021],[-7.280317,112.783782],[-7.280321,112.783755],[-7.280406,112.783146],[-7.280587,112.781868],[-7.280632,112.781484],[-7.280669,112.781193],[-7.280676,112.781135],[-7.280697,112.780964],[-7.280813,112.780964],[-7.281982,112.780969],[-7.282006,112.780969],[-7.282072,112.780968],[-7.282093,112.780969],[-7.282349,112.780953],[-7.282924,112.780947],[-7.282977,112.780951],[-7.283071,112.780955],[-7.28342,112.780964],[-7.2844,112.780988],[-7.2847,112.780996],[-7.285667,112.781011],[-7.286525,112.780957],[-7.286677,112.780952],[-7.28758,112.780879],[-7.287854,112.780854],[-7.288683,112.78078],[-7.289404,112.780716],[-7.2895,112.780706],[-7.289584,112.780694],[-7.289714,112.780685],[-7.289755,112.780683],[-7.290655,112.780647],[-7.29078,112.78066],[-7.29121,112.780705],[-7.29138,112.780732],[-7.291663,112.780781],[-7.291798,112.780804],[-7.292273,112.780916],[-7.292582,112.78102],[-7.292914,112.78113],[-7.293181,112.781234],[-7.294562,112.781635],[-7.295479,112.781867],[-7.295849,112.781959],[-7.296101,112.782001],[-7.296345,112.782015],[-7.297052,112.782042],[-7.297305,112.782048],[-7.297873,112.782036],[-7.298064,112.78204],[-7.298316,112.782033],[-7.298637,112.782031],[-7.299372,112.781985],[-7.300139,112.781894],[-7.300669,112.781835],[-7.301072,112.781808],[-7.301237,112.781793],[-7.301622,112.781759],[-7.302273,112.781678],[-7.302732,112.781614],[-7.303089,112.78156],[-7.303401,112.781518],[-7.303655,112.781487],[-7.304793,112.781312],[-7.305096,112.781248],[-7.305453,112.781145],[-7.305608,112.781103],[-7.305902,112.781009],[-7.306082,112.780952],[-7.306708,112.780736],[-7.307127,112.780643],[-7.30724,112.780626],[-7.307567,112.780599],[-7.307963,112.780583],[-7.308565,112.780592],[-7.308696,112.780592],[-7.309566,112.780624],[-7.309608,112.780626],[-7.310046,112.780643],[-7.310089,112.780644],[-7.311216,112.780687],[-7.311246,112.780688],[-7.311325,112.780691],[-7.311256,112.780824],[-7.31109,112.781079],[-7.311076,112.781138],[-7.310978,112.781282],[-7.310945,112.781337],[-7.310915,112.78143],[-7.310759,112.781903],[-7.310678,112.782145],[-7.310598,112.782434],[-7.310474,112.782884],[-7.310416,112.783091],[-7.310301,112.783487],[-7.31023,112.783713],[-7.309875,112.78485],[-7.309767,112.785235],[-7.309573,112.785923],[-7.309553,112.785991],[-7.309512,112.786155],[-7.309493,112.786227],[-7.309078,112.787607],[-7.308756,112.788682],[-7.308735,112.788749],[-7.308713,112.78882],[-7.308318,112.790133],[-7.308259,112.790416],[-7.308216,112.790729],[-7.308203,112.791036],[-7.308197,112.791312],[-7.308231,112.793656],[-7.308233,112.793818],[-7.30825,112.795038],[-7.308248,112.795149],[-7.308252,112.795493],[-7.308289,112.796903],[-7.30829,112.797262],[-7.308276,112.798029],[-7.308274,112.798217],[-7.308274,112.798636],[-7.308269,112.798777],[-7.308236,112.799428],[-7.308201,112.79989],[-7.308167,112.800209],[-7.308124,112.800737],[-7.308116,112.800817],[-7.308067,112.801264],[-7.307948,112.801854],[-7.307933,112.801974],[-7.30794,112.80207],[-7.307966,112.802215],[-7.308047,112.802843],[-7.308093,112.803247],[-7.308126,112.803506],[-7.308154,112.803654],[-7.308312,112.804115],[-7.308707,112.804846],[-7.308907,112.805236],[-7.309033,112.805539],[-7.309123,112.805821],[-7.30916,112.806002],[-7.30918,112.806425],[-7.309155,112.806837],[-7.309021,112.807298],[-7.309043,112.807326],[-7.309058,112.80735],[-7.309058,112.807393],[-7.308961,112.807683],[-7.308884,112.807897],[-7.309453,112.808072],[-7.309495,112.808096],[-7.309519,112.808137],[-7.309516,112.808181],[-7.309499,112.808334],[-7.309457,112.808731],[-7.309408,112.809322],[-7.309425,112.810152],[-7.309417,112.81145],[-7.309396,112.812623],[-7.309391,112.812994],[-7.309388,112.813628],[-7.309371,112.813961],[-7.309357,112.814235],[-7.309339,112.81458],[-7.30932,112.814886],[-7.309305,112.815159],[-7.30929,112.81527],[-7.309243,112.815546],[-7.309222,112.815691],[-7.3092,112.815893],[-7.309174,112.816224],[-7.309169,112.816458],[-7.309171,112.816702],[-7.30916,112.816999],[-7.309195,112.817277],[-7.309233,112.817568],[-7.309217,112.817764],[-7.309204,112.818002],[-7.309198,112.81815],[-7.309166,112.818306],[-7.309102,112.818542],[-7.309033,112.818883],[-7.308996,112.819225],[-7.309,112.819476],[-7.309053,112.819806],[-7.309142,112.820143],[-7.309204,112.82042],[-7.309225,112.820639],[-7.30924,112.820805],[-7.309235,112.821227],[-7.30923,112.82153],[-7.309243,112.821722],[-7.309246,112.821822],[-7.309255,112.82202],[-7.309285,112.82222],[-7.309335,112.82245],[-7.309385,112.82268],[-7.309435,112.82288],[-7.309455,112.82297],[-7.30938,112.82301],[-7.30918,112.82304],[-7.3088,112.82308],[-7.3084,112.82311],[-7.308,112.82314],[-7.3076,112.82317],[-7.30749,112.82319],[-7.3075,112.823336],[-7.307481,112.823487],[-7.307488,112.823594],[-7.307482,112.823715],[-7.307495,112.823861],[-7.307554,112.824071],[-7.307612,112.824284],[-7.307662,112.824487],[-7.30769,112.824553],[-7.307709,112.824586],[-7.307723,112.824604],[-7.307741,112.824613],[-7.307864,112.824604],[-7.307888,112.82461],[-7.307902,112.824628],[-7.308036,112.82522],[-7.307887,112.825277],[-7.307868,112.825296],[-7.307857,112.825319],[-7.30785,112.825339],[-7.307852,112.825371],[-7.307945,112.825802],[-7.308165,112.826895],[-7.308347,112.82768],[-7.308622,112.828932]];
+
+    // Base maps dari Google Maps Tiles
+    const googleSatellite = L.tileLayer("https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}", {
+      subdomains: ["0", "1", "2", "3"],
+      maxZoom: 20,
+      attribution: "Map data &copy; Google Satellite"
+    });
+
+    const googleHybrid = L.tileLayer("https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}", {
+      subdomains: ["0", "1", "2", "3"],
+      maxZoom: 20,
+      attribution: "Map data &copy; Google Hybrid"
+    });
+
+    const googleStreets = L.tileLayer("https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}", {
+      subdomains: ["0", "1", "2", "3"],
+      maxZoom: 20,
+      attribution: "Map data &copy; Google Streets"
+    });
+
+    // Cadangan basemap jika tile Google gagal dimuat
+    const esriImagery = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19,
+      attribution: "Tiles &copy; Esri, Maxar, Earthstar Geographics"
+    });
+
+    const osmStreets = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors"
+    });
+
+    const isMobile = window.matchMedia("(max-width: 640px)").matches;
+
+    const map = L.map("map", {
+      center: [-7.2955, 112.808],
+      zoom: 14,
+      layers: [googleSatellite]
+    });
+
+    L.control.layers(
+      {
+        "Google Satelit": googleSatellite,
+        "Google Hybrid (Satelit + Label)": googleHybrid,
+        "Google Streets": googleStreets,
+        "Esri Satelit (cadangan)": esriImagery,
+        "OpenStreetMap": osmStreets
+      },
+      null,
+      { position: "topright", collapsed: isMobile }
+    ).addTo(map);
+
+    // Garis rute dengan efek border putih agar kontras di atas citra satelit
+    const routeCasing = L.polyline(ROUTE_COORDS, {
+      color: "#0f172a",
+      weight: 9,
+      opacity: 0.75,
+      lineJoin: "round",
+      lineCap: "round"
+    }).addTo(map);
+
+    const routeLine = L.polyline(ROUTE_COORDS, {
+      color: "#00e5ff",
+      weight: 5,
+      opacity: 0.95,
+      lineJoin: "round",
+      lineCap: "round"
+    }).addTo(map);
+
+    routeLine.bindPopup(
+      "<strong>Garis Rute Berkendara</strong><br/>Jarak: 11,19 km<br/>Estimasi: ~25 menit"
+    );
+
+    // Penanda titik awal & tujuan
+    const startIcon = L.divIcon({
+      className: "",
+      html: '<div class="custom-pin pin-start">A</div>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+      popupAnchor: [0, -14]
+    });
+
+    const endIcon = L.divIcon({
+      className: "",
+      html: '<div class="custom-pin pin-end">B</div>',
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+      popupAnchor: [0, -14]
+    });
+
+    L.marker([START.lat, START.lng], { icon: startIcon })
+      .addTo(map)
+      .bindPopup(`<strong>A. ${START.name}</strong><br/><small>${START.address}</small><br/><code>${START.lat}, ${START.lng}</code>`);
+
+    L.marker([END.lat, END.lng], { icon: endIcon })
+      .addTo(map)
+      .bindPopup(`<strong>B. ${END.name}</strong><br/><small>${END.address}</small><br/><code>${END.lat}, ${END.lng}</code>`);
+
+    // Garis penghubung pendek dari koordinat bangunan ke titik snap jalan raya
+    L.polyline([[START.lat, START.lng], ROUTE_COORDS[0]], {
+      color: "#22c55e",
+      weight: 3,
+      dashArray: "5, 6",
+      opacity: 0.9
+    }).addTo(map);
+
+    L.polyline([ROUTE_COORDS[ROUTE_COORDS.length - 1], [END.lat, END.lng]], {
+      color: "#ef4444",
+      weight: 3,
+      dashArray: "5, 6",
+      opacity: 0.9
+    }).addTo(map);
+
+    const bounds = routeLine.getBounds().extend([START.lat, START.lng]).extend([END.lat, END.lng]);
+    map.fitBounds(bounds, { padding: [50, 50] });
+
+    // Interaksi UI
+    document.getElementById("fitBtn").addEventListener("click", () => {
+      map.fitBounds(bounds, { padding: [50, 50] });
+    });
+
+    const infoPanel = document.getElementById("infoPanel");
+    const toggleBtn = document.getElementById("toggleBtn");
+    if (isMobile) {
+      infoPanel.classList.add("collapsed");
+      toggleBtn.textContent = "Tampilkan";
+    }
+    toggleBtn.addEventListener("click", () => {
+      infoPanel.classList.toggle("collapsed");
+      toggleBtn.textContent = infoPanel.classList.contains("collapsed") ? "Tampilkan" : "Sembunyikan";
+    });
+
+    function triggerDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("dlGeoBtn").addEventListener("click", () => {
+      const geojson = {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: {
+              name: "Rute Masjid Manarul Ilmi ITS - Mangrove Wonorejo Ecotourism",
+              distance_m: 11188.2,
+              duration_s: 1471.4
+            },
+            geometry: {
+              type: "LineString",
+              coordinates: ROUTE_COORDS.map(([lat, lng]) => [lng, lat])
+            }
+          },
+          {
+            type: "Feature",
+            properties: { name: START.name, address: START.address, role: "origin" },
+            geometry: { type: "Point", coordinates: [START.lng, START.lat] }
+          },
+          {
+            type: "Feature",
+            properties: { name: END.name, address: END.address, role: "destination" },
+            geometry: { type: "Point", coordinates: [END.lng, END.lat] }
+          }
+        ]
+      };
+      triggerDownload("rute-its-mangrove.geojson", JSON.stringify(geojson, null, 2), "application/geo+json");
+    });
+
+    document.getElementById("dlKmlBtn").addEventListener("click", () => {
+      const coordsText = ROUTE_COORDS.map(([lat, lng]) => `${lng},${lat},0`).join("\n          ");
+      const kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Rute Masjid Manarul Ilmi ITS ke Mangrove Wonorejo Ecotourism</name>
+    <Style id="routeLine">
+      <LineStyle>
+        <color>ff00e5ff</color>
+        <width>5</width>
+      </LineStyle>
+    </Style>
+    <Placemark>
+      <name>A. ${START.name}</name>
+      <description>${START.address}</description>
+      <Point><coordinates>${START.lng},${START.lat},0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>B. ${END.name}</name>
+      <description>${END.address}</description>
+      <Point><coordinates>${END.lng},${END.lat},0</coordinates></Point>
+    </Placemark>
+    <Placemark>
+      <name>Garis Rute (11.19 km)</name>
+      <styleUrl>#routeLine</styleUrl>
+      <LineString>
+        <tessellate>1</tessellate>
+        <coordinates>
+          ${coordsText}
+        </coordinates>
+      </LineString>
+    </Placemark>
+  </Document>
+</kml>`;
+      triggerDownload("rute-its-mangrove.kml", kml, "application/vnd.google-earth.kml+xml");
+    });
+    // === Kode QR Publikasi & Navigasi ===
+    const GMAPS_URL = "https://www.google.com/maps/dir/?api=1&origin=-7.282404,112.793054&destination=-7.308585,112.828940&travelmode=driving";
+    const isHttpPage = window.location.protocol === "http:" || window.location.protocol === "https:";
+    // URL bersih halaman publik (tanpa #hash / ?query) agar QR rapi & stabil
+    const PUBLIC_PAGE_URL = window.location.origin + window.location.pathname.replace(/index\.html$/, "");
+    const defaultQrUrl = isHttpPage ? PUBLIC_PAGE_URL : GMAPS_URL;
+
+    function drawQrToCanvas(canvas, text, size) {
+      const qr = qrcode(0, "M");
+      qr.addData(text || GMAPS_URL);
+      qr.make();
+      const count = qr.getModuleCount();
+      const margin = 2;
+      const totalModules = count + margin * 2;
+      const scale = Math.max(1, Math.floor(size / totalModules));
+      const actualSize = totalModules * scale;
+      canvas.width = actualSize;
+      canvas.height = actualSize;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, actualSize, actualSize);
+      ctx.fillStyle = "#0f172a";
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect((c + margin) * scale, (r + margin) * scale, scale, scale);
+          }
+        }
+      }
+    }
+
+    const qrMiniCanvas = document.getElementById("qrMiniCanvas");
+    const qrMiniLabel = document.getElementById("qrMiniLabel");
+    const qrLargeCanvas = document.getElementById("qrLargeCanvas");
+    const qrUrlInput = document.getElementById("qrUrlInput");
+    const qrPreviewCaption = document.getElementById("qrPreviewCaption");
+    const qrHint = document.getElementById("qrHint");
+    const qrModalBackdrop = document.getElementById("qrModalBackdrop");
+
+    function updateQrPreview(urlText) {
+      const val = (urlText || "").trim() || defaultQrUrl;
+      drawQrToCanvas(qrLargeCanvas, val, 440);
+      qrPreviewCaption.textContent = val.length > 72 ? val.slice(0, 69) + "..." : val;
+    }
+
+    // Inisialisasi mini QR di pojok peta
+    drawQrToCanvas(qrMiniCanvas, defaultQrUrl, 168);
+    qrMiniLabel.textContent = isHttpPage ? "Scan Buka Peta" : "Scan Rute Maps";
+
+    qrUrlInput.value = defaultQrUrl;
+    updateQrPreview(defaultQrUrl);
+    qrHint.textContent = isHttpPage
+      ? "QR otomatis mengarah ke halaman peta publik ini. Anda juga dapat menggantinya dengan tautan kustom."
+      : "Saat dibuka lokal (file://), QR mengarah ke rute Google Maps. Setelah di-hosting (misal Netlify/GitHub Pages), QR akan otomatis mengarah ke URL web Anda—atau tempel URL publik di atas.";
+
+    function openQrModal() {
+      qrModalBackdrop.classList.add("open");
+    }
+    function closeQrModal() {
+      qrModalBackdrop.classList.remove("open");
+    }
+
+    document.getElementById("qrBtn").addEventListener("click", openQrModal);
+    document.getElementById("qrFloat").addEventListener("click", openQrModal);
+    document.getElementById("qrCloseBtn").addEventListener("click", closeQrModal);
+    qrModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === qrModalBackdrop) closeQrModal();
+    });
+
+    qrUrlInput.addEventListener("input", (e) => {
+      updateQrPreview(e.target.value);
+    });
+
+    document.getElementById("qrUsePageBtn").addEventListener("click", () => {
+      qrUrlInput.value = isHttpPage ? PUBLIC_PAGE_URL : window.location.href;
+      updateQrPreview(qrUrlInput.value);
+    });
+
+    document.getElementById("qrUseGmapsBtn").addEventListener("click", () => {
+      qrUrlInput.value = GMAPS_URL;
+      updateQrPreview(GMAPS_URL);
+    });
+
+    document.getElementById("qrCopyBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("qrCopyBtn");
+      try {
+        await navigator.clipboard.writeText(qrUrlInput.value.trim() || defaultQrUrl);
+        btn.textContent = "Tersalin!";
+      } catch {
+        qrUrlInput.select();
+        document.execCommand("copy");
+        btn.textContent = "Tersalin!";
+      }
+      setTimeout(() => { btn.textContent = "Salin URL"; }, 1500);
+    });
+
+    document.getElementById("qrDownloadBtn").addEventListener("click", () => {
+      const val = qrUrlInput.value.trim() || defaultQrUrl;
+      const exportCanvas = document.createElement("canvas");
+      exportCanvas.width = 600;
+      exportCanvas.height = 700;
+      const ctx = exportCanvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 600, 700);
+
+      const tempCanvas = document.createElement("canvas");
+      drawQrToCanvas(tempCanvas, val, 480);
+      const xOffset = Math.floor((600 - tempCanvas.width) / 2);
+      ctx.drawImage(tempCanvas, xOffset, 48);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 22px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Rute ITS → Mangrove Wonorejo", 300, 582);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "16px Segoe UI, sans-serif";
+      ctx.fillText("Jarak: 11,19 km (~25 menit) | Google Satelit", 300, 614);
+
+      ctx.fillStyle = "#0284c7";
+      ctx.font = "13px monospace";
+      const shortUrl = val.length > 58 ? val.slice(0, 55) + "..." : val;
+      ctx.fillText(shortUrl, 300, 652);
+
+      const a = document.createElement("a");
+      a.href = exportCanvas.toDataURL("image/png");
+      a.download = "qr-rute-its-mangrove.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  </script>
+</body>
+</html>
+
+
