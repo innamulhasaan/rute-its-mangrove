@@ -9,7 +9,9 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Rute ITS → Mangrove Wonorejo" />
   <meta property="og:description" content="Peta interaktif rute berkendara Masjid Manarul Ilmi ITS ke Ekowisata Mangrove Wonorejo (11,19 km, ±25 menit)." />
-  <meta property="og:image" content="rute-its-mangrove.png" />
+  <meta property="og:url" content="https://innamulhasaan.github.io/rute-its-mangrove/" />
+  <meta property="og:image" content="https://innamulhasaan.github.io/rute-its-mangrove/rute-its-mangrove.png" />
+  <link rel="canonical" href="https://innamulhasaan.github.io/rute-its-mangrove/" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%BF%3C/text%3E%3C/svg%3E" />
   <link
     rel="stylesheet"
@@ -677,8 +679,11 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
     const GMAPS_URL = "https://www.google.com/maps/dir/?api=1&origin=-7.282404,112.793054&destination=-7.308585,112.828940&travelmode=driving";
     const isHttpPage = window.location.protocol === "http:" || window.location.protocol === "https:";
     // URL bersih halaman publik (tanpa #hash / ?query) agar QR rapi & stabil
-    const PUBLIC_PAGE_URL = window.location.origin + window.location.pathname.replace(/index\.html$/, "");
-    const defaultQrUrl = isHttpPage ? PUBLIC_PAGE_URL : GMAPS_URL;
+    const PUBLIC_SITE_URL = "https://innamulhasaan.github.io/rute-its-mangrove/";
+    const PUBLIC_PAGE_URL = isHttpPage
+      ? window.location.origin + window.location.pathname.replace(/index\.html$/, "")
+      : PUBLIC_SITE_URL;
+    const defaultQrUrl = PUBLIC_PAGE_URL;
 
     function drawQrToCanvas(canvas, text, size) {
       const qr = qrcode(0, "M");
@@ -720,13 +725,13 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 
     // Inisialisasi mini QR di pojok peta
     drawQrToCanvas(qrMiniCanvas, defaultQrUrl, 168);
-    qrMiniLabel.textContent = isHttpPage ? "Scan Buka Peta" : "Scan Rute Maps";
+    qrMiniLabel.textContent = "Scan Buka Peta";
 
     qrUrlInput.value = defaultQrUrl;
     updateQrPreview(defaultQrUrl);
     qrHint.textContent = isHttpPage
       ? "QR otomatis mengarah ke halaman peta publik ini. Anda juga dapat menggantinya dengan tautan kustom."
-      : "Saat dibuka lokal (file://), QR mengarah ke rute Google Maps. Setelah di-hosting (misal Netlify/GitHub Pages), QR akan otomatis mengarah ke URL web Anda—atau tempel URL publik di atas.";
+      : "Dibuka lokal: QR mengarah ke website publik " + PUBLIC_SITE_URL + " — atau pilih 'Rute Google Maps'.";
 
     function openQrModal() {
       qrModalBackdrop.classList.add("open");

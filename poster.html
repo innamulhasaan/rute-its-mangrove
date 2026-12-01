@@ -232,7 +232,8 @@
     const isHttp = location.protocol === "http:" || location.protocol === "https:";
     const params = new URLSearchParams(location.search);
     // Default: folder website ini (index.html)
-    const siteUrl = isHttp ? location.origin + location.pathname.replace(/poster\.html$/, "") : "";
+    const PUBLIC_URL = "https://innamulhasaan.github.io/rute-its-mangrove/";
+    const siteUrl = isHttp ? location.origin + location.pathname.replace(/poster\.html$/, "") : PUBLIC_URL;
     const initialUrl = params.get("url") || siteUrl || GMAPS_URL;
 
     function drawQr(canvas, text, size, margin) {
