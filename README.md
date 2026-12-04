@@ -1,6 +1,6 @@
-﻿# Rute ITS → Mangrove Wonorejo (Peta Interaktif + Kode QR)
+# Rute ITS → Mangrove Wonorejo (Peta Interaktif + Kode QR)
 
-Website statis (tanpa server/backend) berisi peta rute berkendara dari **Masjid Manarul Ilmi ITS** ke **Ekowisata Mangrove Wonorejo**, Surabaya (11,19 km, ±25 menit).
+Website statis (tanpa server/backend) berisi peta rute berkendara dari **Teknik Geomatika ITS** ke **Ekowisata Mangrove Wonorejo**, Surabaya (11,82 km, ±26 menit).
 
 ## Isi folder
 

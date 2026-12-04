@@ -173,7 +173,7 @@
   <main class="sheet">
     <header class="hero">
       <div class="eyebrow">Peta Rute Interaktif · Surabaya</div>
-      <h1>Masjid Manarul Ilmi ITS<br/>→ Ekowisata Mangrove Wonorejo</h1>
+      <h1>Teknik Geomatika ITS<br/>→ Ekowisata Mangrove Wonorejo</h1>
       <p>Scan kode QR untuk membuka peta rute berkendara di ponsel Anda.</p>
     </header>
 
@@ -182,15 +182,15 @@
     <section class="content">
       <div>
         <div class="stats">
-          <div class="stat"><div class="stat-label">Jarak</div><div class="stat-value">11,19 km</div></div>
-          <div class="stat"><div class="stat-label">Estimasi</div><div class="stat-value">± 25 menit</div></div>
+          <div class="stat"><div class="stat-label">Jarak</div><div class="stat-value">11,82 km</div></div>
+          <div class="stat"><div class="stat-label">Estimasi</div><div class="stat-value">± 26 menit</div></div>
         </div>
         <div class="wps">
           <div class="wp">
             <div class="pin pin-a">A</div>
             <div>
-              <div class="wp-name">Masjid Manarul Ilmi Kampus ITS</div>
-              <div class="wp-addr">Jl. Raya ITS Campus, Keputih, Kec. Sukolilo, Surabaya 60111</div>
+              <div class="wp-name">Departemen Teknik Geomatika ITS</div>
+              <div class="wp-addr">Gedung Teknik Geomatika, FTSPK Kampus ITS Sukolilo, Keputih, Surabaya 60111</div>
             </div>
           </div>
           <div class="wp">
@@ -202,7 +202,7 @@
           </div>
         </div>
         <div class="route">
-          <strong>Jalur utama:</strong> Jl. Teknik Mesin (ITS) → Bundaran ITS → Jl. Raya Kertajaya Indah →
+          <strong>Jalur utama:</strong> Jl. Despro → Jl. Teknik Kimia → Jl. Raya ITS → Bundaran ITS → Jl. Raya Kertajaya Indah →
           Jl. Dr. Ir. H. Soekarno (MERR) → Jl. Wonorejo Timur.
         </div>
       </div>
@@ -228,7 +228,7 @@
 
   <script src="qrcode.min.js"></script>
   <script>
-    const GMAPS_URL = "https://www.google.com/maps/dir/?api=1&origin=-7.282404,112.793054&destination=-7.308585,112.828940&travelmode=driving";
+    const GMAPS_URL = "https://www.google.com/maps/dir/?api=1&origin=-7.280121,112.794635&destination=-7.308585,112.828940&travelmode=driving";
     const isHttp = location.protocol === "http:" || location.protocol === "https:";
     const params = new URLSearchParams(location.search);
     // Default: folder website ini (index.html)
@@ -289,7 +289,7 @@
       ctx.fillText("Rute ITS → Mangrove Wonorejo", W / 2, 1170);
       ctx.fillStyle = "#475569";
       ctx.font = "32px Segoe UI, sans-serif";
-      ctx.fillText("Scan untuk membuka peta interaktif · 11,19 km (±25 menit)", W / 2, 1230);
+      ctx.fillText("Scan untuk membuka peta interaktif · 11,82 km (±26 menit)", W / 2, 1230);
       ctx.fillStyle = "#0284c7";
       ctx.font = "26px monospace";
       const s = val.replace(/^https?:\/\//, "");
